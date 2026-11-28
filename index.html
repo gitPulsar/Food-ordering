@@ -1,0 +1,1684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pathao — Food & Super-App</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif']
+          },
+          colors: {
+            pathao: {
+              DEFAULT: '#F04E30',
+              dark: '#D93D20',
+              soft: '#FFF1EE'
+            },
+            canvas: '#F6F7F9',
+            ink: '#18181B'
+          },
+          boxShadow: {
+            'card': '0 4px 20px rgba(15, 23, 42, 0.04)',
+            'card-hover': '0 10px 28px rgba(15, 23, 42, 0.08)',
+            'pill': '0 10px 30px rgba(15, 23, 42, 0.10)'
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-view {
+      animation: fadeSlideUp 0.24s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-canvas text-ink font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- =========================================================================
+       TOP NAVIGATION HEADER (Responsive Desktop + Mobile)
+       ========================================================================= -->
+  <header class="w-full bg-white/95 backdrop-blur-md border-b border-zinc-200/70 sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+
+      <!-- Left: Brand + Delivery Location Pill -->
+      <div class="flex items-center gap-3 sm:gap-5 min-w-0">
+        <button onclick="switchTab('home')" class="flex items-center gap-2.5 shrink-0 group">
+          <div class="w-9 h-9 rounded-xl bg-pathao text-white flex items-center justify-center font-extrabold text-lg shadow-sm group-hover:scale-105 transition">
+            P
+          </div>
+          <span class="text-lg font-extrabold tracking-tight text-ink">Pathao</span>
+        </button>
+
+        <!-- Location Selector -->
+        <button onclick="switchTab('address')" class="hidden sm:flex items-center gap-2 bg-canvas hover:bg-zinc-200/60 px-3.5 py-2 rounded-full transition max-w-[260px]">
+          <i class="fa-solid fa-location-dot text-pathao text-xs shrink-0"></i>
+          <span id="headerAddressText" class="text-xs font-semibold text-ink truncate">Mohammadpur, Dhaka</span>
+          <i class="fa-solid fa-chevron-down text-[10px] text-zinc-400 shrink-0"></i>
+        </button>
+      </div>
+
+      <!-- Center: Desktop Navigation Links -->
+      <nav class="hidden md:flex items-center gap-1 bg-canvas p-1 rounded-full border border-zinc-200/60">
+        <button onclick="switchTab('home')" id="dnav-home" class="dnav-btn px-4 py-1.5 rounded-full text-xs font-semibold transition">Home</button>
+        <button onclick="switchTab('food')" id="dnav-food" class="dnav-btn px-4 py-1.5 rounded-full text-xs font-semibold transition">Food</button>
+        <button onclick="switchTab('ai')" id="dnav-ai" class="dnav-btn px-4 py-1.5 rounded-full text-xs font-semibold transition flex items-center gap-1.5">
+          <i class="fa-solid fa-wand-magic-sparkles text-[11px]"></i> AI Assistant
+        </button>
+        <button onclick="switchTab('address')" id="dnav-address" class="dnav-btn px-4 py-1.5 rounded-full text-xs font-semibold transition">Address</button>
+        <button onclick="switchTab('profile')" id="dnav-profile" class="dnav-btn px-4 py-1.5 rounded-full text-xs font-semibold transition">Orders</button>
+      </nav>
+
+      <!-- Right: Cart Pill & User Profile -->
+      <div class="flex items-center gap-2.5 shrink-0">
+        <button onclick="switchTab('food')" class="flex items-center gap-2 bg-pathao hover:bg-pathao-dark text-white px-3.5 py-2 rounded-full text-xs font-bold shadow-sm shadow-pathao/20 active:scale-95 transition">
+          <i class="fa-solid fa-bag-shopping"></i>
+          <span id="headerCartCount">0</span>
+          <span class="hidden sm:inline opacity-80">•</span>
+          <span id="headerCartTotal" class="hidden sm:inline">৳0</span>
+        </button>
+
+        <button onclick="switchTab('profile')" class="w-9 h-9 rounded-full bg-ink text-white text-xs font-bold flex items-center justify-center shadow-sm hover:opacity-90 transition" title="Account & Orders">
+          <span id="headerUserInitials">PR</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       MAIN CONTENT CONTAINER
+       ========================================================================= -->
+  <main id="appViewport" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 pt-5 pb-28 md:pb-12">
+    <!-- Active view renders dynamically here -->
+  </main>
+
+  <!-- =========================================================================
+       MOBILE FLOATING PILL BOTTOM NAVIGATION
+       ========================================================================= -->
+  <div class="md:hidden fixed bottom-4 left-4 right-4 z-40">
+    <nav class="bg-white/95 backdrop-blur-md rounded-full shadow-pill px-2.5 py-2 flex items-center justify-between border border-zinc-200/70 max-w-md mx-auto">
+      <button onclick="switchTab('home')" id="mnav-home" class="mnav-btn w-12 h-11 rounded-full flex items-center justify-center transition-all" title="Home">
+        <i class="fa-solid fa-house text-base"></i>
+      </button>
+      <button onclick="switchTab('food')" id="mnav-food" class="mnav-btn w-12 h-11 rounded-full flex items-center justify-center transition-all relative" title="Food">
+        <i class="fa-solid fa-utensils text-base"></i>
+        <span id="mobileCartBadge" class="hidden absolute -top-0.5 right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-pathao text-white text-[10px] font-bold flex items-center justify-center">0</span>
+      </button>
+      <button onclick="switchTab('ai')" id="mnav-ai" class="mnav-btn w-12 h-11 rounded-full flex items-center justify-center transition-all" title="AI Assistant">
+        <i class="fa-solid fa-wand-magic-sparkles text-base"></i>
+      </button>
+      <button onclick="switchTab('address')" id="mnav-address" class="mnav-btn w-12 h-11 rounded-full flex items-center justify-center transition-all" title="Address">
+        <i class="fa-solid fa-location-dot text-base"></i>
+      </button>
+      <button onclick="switchTab('profile')" id="mnav-profile" class="mnav-btn w-12 h-11 rounded-full flex items-center justify-center transition-all" title="Orders & Profile">
+        <i class="fa-solid fa-user text-base"></i>
+      </button>
+    </nav>
+  </div>
+
+  <!-- =========================================================================
+       TOAST NOTIFICATION
+       ========================================================================= -->
+  <div id="appToast" class="pointer-events-none opacity-0 translate-y-3 transition-all duration-200 fixed top-20 right-4 left-4 sm:left-auto sm:w-96 z-50">
+    <div class="bg-ink text-white text-xs sm:text-sm font-medium px-4 py-3.5 rounded-2xl shadow-xl flex items-center gap-3">
+      <span class="w-2.5 h-2.5 rounded-full bg-pathao shrink-0"></span>
+      <span id="appToastMsg" class="leading-snug">Notification</span>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       LIVE ORDER TRACKING & RECEIPT MODAL
+       ========================================================================= -->
+  <div id="trackingModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-lg rounded-t-[28px] sm:rounded-[28px] p-6 shadow-2xl animate-view max-h-[90vh] overflow-y-auto no-scrollbar">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center">
+            <i class="fa-solid fa-check text-base"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-base text-ink">Order Confirmed!</h3>
+            <p id="trackOrderMeta" class="text-xs text-zinc-500">Order #PTH-9042 • Preparing</p>
+          </div>
+        </div>
+        <button onclick="closeTrackingModal()" class="w-9 h-9 rounded-full bg-zinc-100 hover:bg-zinc-200 flex items-center justify-center text-zinc-600 transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Progress Stepper -->
+      <div class="bg-canvas rounded-2xl p-4 mb-4">
+        <div class="flex items-center justify-between text-xs font-semibold mb-2">
+          <span class="text-pathao">Estimated Arrival</span>
+          <span id="trackEtaBadge" class="text-ink font-bold">24 mins</span>
+        </div>
+        <div class="grid grid-cols-4 gap-1.5 mb-3">
+          <div class="h-1.5 rounded-full bg-pathao"></div>
+          <div class="h-1.5 rounded-full bg-pathao"></div>
+          <div class="h-1.5 rounded-full bg-pathao/40 animate-pulse"></div>
+          <div class="h-1.5 rounded-full bg-zinc-200"></div>
+        </div>
+        <p id="trackStatusDesc" class="text-xs text-zinc-600">Your restaurant is preparing your food with care.</p>
+      </div>
+
+      <!-- Rider Info Card (if Priority) -->
+      <div id="trackRiderCard" class="hidden bg-pathao-soft/60 border border-pathao/15 rounded-2xl p-3.5 mb-4 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full bg-pathao text-white flex items-center justify-center">
+            <i class="fa-solid fa-motorcycle"></i>
+          </div>
+          <div>
+            <p id="trackRiderName" class="text-xs font-bold text-ink">Karim Ahmed</p>
+            <p class="text-[11px] text-zinc-500">Dedicated Priority Rider • ★ 4.9</p>
+          </div>
+        </div>
+        <button onclick="showToast('Calling rider Karim Ahmed...')" class="px-3 py-1.5 rounded-xl bg-white text-ink text-xs font-bold shadow-sm hover:bg-zinc-50 transition">
+          <i class="fa-solid fa-phone mr-1 text-pathao"></i> Call
+        </button>
+      </div>
+
+      <!-- Itemized Summary -->
+      <div class="bg-canvas rounded-2xl p-4 mb-5 border border-zinc-200/70">
+        <p class="text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-2">Order Summary</p>
+        <pre id="trackingSummaryText" class="text-xs font-sans text-zinc-700 whitespace-pre-wrap leading-relaxed"></pre>
+      </div>
+
+      <div class="flex gap-2.5">
+        <button onclick="closeTrackingModal(); switchTab('profile')" class="flex-1 py-3.5 rounded-2xl bg-ink hover:bg-zinc-800 text-white font-bold text-sm transition active:scale-[0.98]">
+          View My Orders
+        </button>
+        <button onclick="closeTrackingModal(); switchTab('home')" class="px-5 py-3.5 rounded-2xl bg-canvas hover:bg-zinc-200/70 text-ink font-bold text-sm transition">
+          Home
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       JAVASCRIPT: UML OOP DOMAIN MODELS + REAL-WORLD PATHAO UI CONTROLLER
+       ========================================================================= -->
+  <script>
+    // =========================================================================
+    // 1. Customer Class (Matches UML)
+    // =========================================================================
+    class Customer {
+      constructor(id, name, phone, addr) {
+        this._customerId = id;
+        this._name = name;
+        this._phone = phone;
+        this._defaultAddress = addr;
+      }
+      getCustomerId() { return this._customerId; }
+      getName() { return this._name; }
+      setName(name) { this._name = name; }
+      getPhone() { return this._phone; }
+      setPhone(phone) { this._phone = phone; }
+      getDefaultAddress() { return this._defaultAddress; }
+      setDefaultAddress(addr) { this._defaultAddress = addr; }
+      updateContact(phone, addr) {
+        this._phone = phone;
+        if (addr !== undefined) {
+          this._defaultAddress = addr;
+        }
+      }
+    }
+
+    // =========================================================================
+    // 2. Menu Class (Matches UML)
+    // =========================================================================
+    class Menu {
+      constructor(menuId) {
+        this._menuId = menuId;
+        this._foodItems = [];
+        this._drinkItems = [];
+        this._dessertItems = [];
+        this._itemPrices = new Map();
+        this._itemMeta = new Map(); // Stores descriptions & emoji/visual tags for real-world UI
+      }
+      getMenuId() { return this._menuId; }
+      getFoodItems() { return this._foodItems; }
+      setFoodItems(items) { this._foodItems = items; }
+      getDrinkItems() { return this._drinkItems; }
+      setDrinkItems(items) { this._drinkItems = items; }
+      getDessertItems() { return this._dessertItems; }
+      setDessertItems(items) { this._dessertItems = items; }
+
+      addItem(cat, name, price, avail = true, desc = '', icon = '🍽️') {
+        if (!avail) return;
+        const c = cat.toLowerCase();
+        if (c === 'food') this._foodItems.push(name);
+        else if (c === 'drink' || c === 'drinks') this._drinkItems.push(name);
+        else if (c === 'dessert' || c === 'desserts') this._dessertItems.push(name);
+        else this._foodItems.push(name);
+        this._itemPrices.set(name, price);
+        this._itemMeta.set(name, { desc, icon, cat: c });
+      }
+
+      getItemPrice(itemName) {
+        return this._itemPrices.get(itemName) || 0.0;
+      }
+
+      getItemMeta(itemName) {
+        return this._itemMeta.get(itemName) || { desc: 'Freshly prepared to order', icon: '🍽️', cat: 'food' };
+      }
+
+      getTotalItemCount() {
+        return this._foodItems.length + this._drinkItems.length + this._dessertItems.length;
+      }
+
+      getCategorySummary() {
+        return `Food: ${this._foodItems.length} • Drinks: ${this._drinkItems.length} • Desserts: ${this._dessertItems.length}`;
+      }
+    }
+
+    // =========================================================================
+    // 3. Restaurant Class (Matches UML — owns 1 Menu)
+    // =========================================================================
+    class Restaurant {
+      constructor(id, name, prep, rating, menu, meta = {}) {
+        this._restaurantId = id;
+        this._name = name;
+        this._prepTimeMinutes = prep;
+        this._rating = rating;
+        this._menu = menu;
+        this.cuisine = meta.cuisine || 'Bangladeshi & Fast Food';
+        this.area = meta.area || 'Dhanmondi, Dhaka';
+        this.bannerGradient = meta.bannerGradient || 'from-orange-500 to-rose-500';
+        this.emoji = meta.emoji || '🍽️';
+        this.badge = meta.badge || 'Popular';
+      }
+      getRestaurantId() { return this._restaurantId; }
+      getName() { return this._name; }
+      getPrepTimeMinutes() { return this._prepTimeMinutes; }
+      setPrepTimeMinutes(mins) { this._prepTimeMinutes = mins; }
+      getRating() { return this._rating; }
+      setRating(rating) { this._rating = rating; }
+      getMenu() { return this._menu; }
+      setMenu(menu) { this._menu = menu; }
+      getRestaurantInfo() {
+        return `${this._name} (★ ${this._rating.toFixed(1)}) • ${this._prepTimeMinutes}m prep • ${this._menu.getCategorySummary()}`;
+      }
+    }
+
+    // =========================================================================
+    // 4. <<abstract>> Order Class (Matches UML)
+    // =========================================================================
+    class Order {
+      constructor(id, cust, rest, sub) {
+        if (new.target === Order) {
+          throw new Error('Order is an abstract class.');
+        }
+        this._orderId = id;
+        this._customer = cust;
+        this._restaurant = rest;
+        this._subtotal = sub;
+        this.status = 'PENDING';
+        this._orderedItems = [];
+      }
+      getOrderId() { return this._orderId; }
+      getSubtotal() { return this._subtotal; }
+      setSubtotal(subtotal) { this._subtotal = Math.max(0, subtotal); }
+      getStatus() { return this.status; }
+      setStatus(status) { this.status = status; }
+      getCustomer() { return this._customer; }
+      getRestaurant() { return this._restaurant; }
+      getOrderedItems() { return this._orderedItems; }
+
+      addOrderItem(itemName) {
+        const price = this._restaurant.getMenu().getItemPrice(itemName);
+        if (price > 0) {
+          this._orderedItems.push(itemName);
+          this._subtotal += price;
+        }
+      }
+
+      removeOrderItem(itemName) {
+        const idx = this._orderedItems.lastIndexOf(itemName);
+        if (idx !== -1) {
+          const price = this._restaurant.getMenu().getItemPrice(itemName);
+          this._orderedItems.splice(idx, 1);
+          this._subtotal = Math.max(0, this._subtotal - price);
+        }
+      }
+
+      calculateTotal() {
+        throw new Error('Abstract method calculateTotal() must be implemented.');
+      }
+
+      applyDiscount(arg1, arg2) {
+        if (typeof arg1 === 'number') {
+          this._subtotal = Math.max(0, this._subtotal - arg1);
+        } else if (typeof arg1 === 'string' && typeof arg2 === 'number') {
+          const disc = this._subtotal * (arg2 / 100);
+          this._subtotal = Math.max(0, this._subtotal - disc);
+        }
+      }
+
+      getOrderSummary() {
+        const grouped = {};
+        this._orderedItems.forEach(i => { grouped[i] = (grouped[i] || 0) + 1; });
+        const itemLines = Object.entries(grouped).map(([k, v]) => `${v}x ${k}`).join(', ');
+        return [
+          `Order ID: #${this._orderId}`,
+          `Restaurant: ${this._restaurant.getName()}`,
+          `Customer: ${this._customer.getName()} (${this._customer.getPhone()})`,
+          `Items: ${itemLines || 'None'}`,
+          `Subtotal: ৳${this._subtotal.toFixed(2)}`
+        ].join('\n');
+      }
+    }
+
+    // =========================================================================
+    // 5. DeliveryOrder extends Order (Matches UML)
+    // =========================================================================
+    class DeliveryOrder extends Order {
+      constructor(id, cust, rest, sub, addr, fee) {
+        super(id, cust, rest, sub);
+        this._deliveryAddress = addr;
+        this.deliveryFee = fee;
+      }
+      getDeliveryAddress() { return this._deliveryAddress; }
+      setDeliveryAddress(address) { this._deliveryAddress = address; }
+      getDeliveryFee() { return this.deliveryFee; }
+      setDeliveryFee(fee) { this.deliveryFee = fee; }
+
+      calculateTotal() {
+        return super.getSubtotal() + this.deliveryFee;
+      }
+
+      applyDiscount(arg1, arg2) {
+        super.applyDiscount(arg1, arg2);
+        if (typeof arg1 === 'string' && arg1.toUpperCase() === 'FREEDEL') {
+          this.deliveryFee = 0;
+        }
+      }
+
+      getOrderSummary() {
+        return super.getOrderSummary() +
+          `\nDelivery Address: ${this._deliveryAddress}` +
+          `\nDelivery Fee: ৳${this.deliveryFee.toFixed(2)}` +
+          `\nTotal Payable: ৳${this.calculateTotal().toFixed(2)}`;
+      }
+
+      estimateDeliveryTime(distKm, peak) {
+        const prep = super.getRestaurant().getPrepTimeMinutes();
+        const travel = Math.ceil(distKm * 4.5);
+        const base = prep + travel;
+        return peak ? base + 15 : base;
+      }
+
+      dispatchOrder() {
+        super.setStatus('ON THE WAY');
+      }
+    }
+
+    // =========================================================================
+    // 6. PriorityDeliveryOrder extends DeliveryOrder (Matches UML)
+    // =========================================================================
+    class PriorityDeliveryOrder extends DeliveryOrder {
+      constructor(id, c, r, sub, addr, fee, pFee, rider) {
+        super(id, c, r, sub, addr, fee);
+        this._priorityFee = pFee;
+        this._dedicatedRiderName = rider;
+      }
+      getPriorityFee() { return this._priorityFee; }
+      setPriorityFee(fee) { this._priorityFee = fee; }
+      getDedicatedRiderName() { return this._dedicatedRiderName; }
+      setDedicatedRiderName(riderName) { this._dedicatedRiderName = riderName; }
+
+      calculateTotal(riderTip) {
+        const base = super.calculateTotal() + this._priorityFee;
+        return (riderTip !== undefined && riderTip > 0) ? base + riderTip : base;
+      }
+
+      applyDiscount(arg1, arg2) {
+        super.applyDiscount(arg1, arg2);
+      }
+
+      getOrderSummary() {
+        return super.getOrderSummary() +
+          `\nPriority Fee: ৳${this._priorityFee.toFixed(2)}` +
+          `\nDedicated Rider: ${this._dedicatedRiderName}` +
+          `\nFinal Total: ৳${this.calculateTotal().toFixed(2)}`;
+      }
+
+      estimateDeliveryTime(distKm, peak) {
+        const std = super.estimateDeliveryTime(distKm, peak);
+        return Math.max(12, std - (peak ? 10 : 8));
+      }
+
+      dispatchOrder() {
+        super.dispatchOrder();
+        super.setStatus(`PRIORITY • ${this._dedicatedRiderName}`);
+      }
+
+      reroutePriorityDelivery(addr, extraFee) {
+        super.setDeliveryAddress(addr);
+        this._priorityFee += extraFee;
+        super.setStatus('REROUTED • PRIORITY');
+      }
+    }
+
+    // =========================================================================
+    // INITIALIZE DHAKA RESTAURANTS & REALISTIC MENUS
+    // =========================================================================
+    const customer = new Customer('CUST-101', 'Prince', '+8801711223344', 'Mohammadpur, Dhaka');
+
+    const menuSultans = new Menu('MENU-SD01');
+    menuSultans.addItem('food', 'Kacchi Biryani (Half)', 290, true, 'Aromatic basmati rice slow-cooked with tender mutton & saffron', '🍛');
+    menuSultans.addItem('food', 'Kacchi Khadok Platter', 490, true, 'Full basmati kacchi with roast chicken, jali kabab & chutney', '🍲');
+    menuSultans.addItem('food', 'Beef Tehari Special', 240, true, 'Traditional mustard-oil spiced beef tehari served hot', '🥘');
+    menuSultans.addItem('drink', 'Shahi Borhani (Glass)', 70, true, 'Chilled spiced yogurt drink with mint & green chili', '🥛');
+    menuSultans.addItem('drink', 'Zafrani Sharbat', 110, true, 'Creamy saffron & pistachio chilled royal drink', '🧋');
+    menuSultans.addItem('dessert', 'Shahi Firni', 90, true, 'Slow-simmered sweet rice pudding topped with pistachios', '🍮');
+    menuSultans.addItem('dessert', 'Jorda Special', 120, true, 'Sweet saffron rice garnished with baby sweets & nuts', '🍨');
+
+    const menuChillox = new Menu('MENU-CH02');
+    menuChillox.addItem('food', 'Naga Drums Burger', 320, true, 'Fiery naga glazed crispy chicken fillet with house mayo', '🍔');
+    menuChillox.addItem('food', 'Smoky BBQ Cheese Burger', 380, true, 'Flame-grilled beef patty, cheddar melt & smoky BBQ sauce', '🍔');
+    menuChillox.addItem('food', 'Crispy Chicken Slider', 210, true, 'Golden fried chicken bites in toasted brioche bun', '🥪');
+    menuChillox.addItem('drink', 'Oreo Milkshake', 180, true, 'Thick vanilla ice cream shake blended with crushed Oreos', '🥤');
+    menuChillox.addItem('drink', 'Iced Lemon Tea', 95, true, 'Refreshing freshly brewed black tea with zesty lemon', '🧊');
+    menuChillox.addItem('dessert', 'Choco Lava Cake', 190, true, 'Warm chocolate sponge with a molten fudge center', '🍫');
+    menuChillox.addItem('dessert', 'Fresh Fruit Bowl', 160, true, 'Seasonal mango, apple, grapes & honey drizzle', '🥗');
+
+    const menuPizzaBurg = new Menu('MENU-PB03');
+    menuPizzaBurg.addItem('food', 'Meaty Onion Pizza (8")', 420, true, 'Loaded spiced beef, caramelized onions & mozzarella', '🍕');
+    menuPizzaBurg.addItem('food', 'BBQ Chicken Pizza (8")', 450, true, 'Smoky BBQ chicken chunks, jalapeños & cheddar crust', '🍕');
+    menuPizzaBurg.addItem('food', 'Cheesy Garlic Bread', 180, true, '4 oven-baked garlic butter slices topped with mozzarella', '🥖');
+    menuPizzaBurg.addItem('drink', 'Cold Coffee Classic', 130, true, 'Chilled espresso blend with creamy milk foam', '☕');
+    menuPizzaBurg.addItem('drink', 'Mint Mojito', 140, true, 'Sparkling lime soda muddled with fresh mint leaves', '🍹');
+    menuPizzaBurg.addItem('dessert', 'Brownie Fudge', 175, true, 'Rich walnut chocolate brownie topped with fudge sauce', '🍰');
+
+    const menuTakeout = new Menu('MENU-TK04');
+    menuTakeout.addItem('food', 'Beef Cheese Delight', 340, true, 'Juicy char-grilled beef patty with double American cheese', '🍔');
+    menuTakeout.addItem('food', 'Spicy Chicken Wings (6 pcs)', 270, true, 'Tossed in tangy buffalo & roasted garlic glaze', '🍗');
+    menuTakeout.addItem('food', 'Loaded Cheesy Fries', 190, true, 'Crispy skin-on fries with melted cheese & beef bits', '🍟');
+    menuTakeout.addItem('drink', 'KitKat Thick Shake', 210, true, 'Crunchy KitKat blended into rich chocolate ice cream', '🥤');
+    menuTakeout.addItem('dessert', 'Belgian Waffle', 220, true, 'Warm crisp waffle with Nutella & whipped cream', '🧇');
+
+    const restaurants = [
+      new Restaurant('REST-01', "Sultan's Dine", 22, 4.9, menuSultans, {
+        cuisine: 'Kacchi & Authentic Biryani', area: 'Dhanmondi 27', bannerGradient: 'from-amber-600 to-orange-500', emoji: '🍛', badge: 'Top Rated'
+      }),
+      new Restaurant('REST-02', 'Chillox Burgers', 16, 4.8, menuChillox, {
+        cuisine: 'Gourmet Burgers & Shakes', area: 'Mohammadpur', bannerGradient: 'from-rose-600 to-pathao', emoji: '🍔', badge: 'Fastest'
+      }),
+      new Restaurant('REST-03', 'PizzaBurg', 20, 4.7, menuPizzaBurg, {
+        cuisine: 'Wood-Fired Pizza & Sides', area: 'Mirpur 11', bannerGradient: 'from-orange-500 to-red-500', emoji: '🍕', badge: '20% Off'
+      }),
+      new Restaurant('REST-04', 'Takeout', 18, 4.8, menuTakeout, {
+        cuisine: 'Burgers, Wings & Waffles', area: 'Banani', bannerGradient: 'from-zinc-800 to-zinc-600', emoji: '🍗', badge: 'Trending'
+      })
+    ];
+
+    // =========================================================================
+    // APP STATE
+    // =========================================================================
+    const appState = {
+      activeTab: 'home',
+      selectedRestIndex: 1, // Chillox Burgers
+      menuCategory: 'all',
+      menuSearch: '',
+      orderMode: 'priority', // 'standard' | 'priority'
+      distanceKm: 3.5,
+      isPeakHour: false,
+      riderTip: 0,
+      promoApplied: null,
+      orderCounter: 9042,
+      activeOrder: null,
+      orderHistory: [],
+      addressType: 'Apartment',
+      buildingName: 'Tajmahal Road, Mohammadpur',
+      floorUnit: 'Floor 4, Unit 4B',
+      deliveryNote: 'Call or message when outside the building',
+      mapPin: { x: 48, y: 46, label: 'Tajmahal Road, Mohammadpur' },
+      aiMessages: [
+        { role: 'user', text: 'I have a budget of tk 500. What food can I order nearby?' },
+        { role: 'ai', text: 'Here are the best options within your ৳500 budget around Mohammadpur & Dhanmondi!' }
+      ],
+      aiFilteredItems: [
+        { item: 'Kacchi Biryani (Half)', price: 290, restName: "Sultan's Dine", restIdx: 0, icon: '🍛' },
+        { item: 'Naga Drums Burger', price: 320, restName: 'Chillox Burgers', restIdx: 1, icon: '🍔' },
+        { item: 'Meaty Onion Pizza (8")', price: 420, restName: 'PizzaBurg', restIdx: 2, icon: '🍕' }
+      ]
+    };
+
+    function createFreshOrder(preserveItems = false) {
+      const rest = restaurants[appState.selectedRestIndex];
+      const prevItems = preserveItems && appState.activeOrder ? [...appState.activeOrder.getOrderedItems()] : [];
+      const orderId = `PTH-${appState.orderCounter}`;
+
+      if (appState.orderMode === 'priority') {
+        appState.activeOrder = new PriorityDeliveryOrder(
+          orderId, customer, rest, 0, customer.getDefaultAddress(), 45, 60, 'Karim Ahmed'
+        );
+      } else {
+        appState.activeOrder = new DeliveryOrder(
+          orderId, customer, rest, 0, customer.getDefaultAddress(), 45
+        );
+      }
+
+      appState.promoApplied = null;
+      if (preserveItems) {
+        prevItems.forEach(item => appState.activeOrder.addOrderItem(item));
+      }
+      updateHeaderAndBadges();
+    }
+
+    // Seed initial cart with 1 popular burger so users immediately see the live checkout experience
+    createFreshOrder(false);
+    appState.activeOrder.addOrderItem('Naga Drums Burger');
+
+    // =========================================================================
+    // UI HELPERS & NAVIGATION
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('appToast');
+      document.getElementById('appToastMsg').textContent = msg;
+      toast.classList.remove('opacity-0', 'translate-y-3');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-3');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 2800);
+    }
+
+    function updateHeaderAndBadges() {
+      const order = appState.activeOrder;
+      const count = order ? order.getOrderedItems().length : 0;
+      const isPriority = order instanceof PriorityDeliveryOrder;
+      const total = count > 0
+        ? (isPriority ? order.calculateTotal(appState.riderTip) : order.calculateTotal())
+        : 0;
+
+      const headerAddr = document.getElementById('headerAddressText');
+      if (headerAddr) headerAddr.textContent = customer.getDefaultAddress();
+
+      const initials = document.getElementById('headerUserInitials');
+      if (initials) initials.textContent = customer.getName().slice(0, 2).toUpperCase();
+
+      const hCount = document.getElementById('headerCartCount');
+      const hTotal = document.getElementById('headerCartTotal');
+      if (hCount) hCount.textContent = count;
+      if (hTotal) hTotal.textContent = `৳${total.toFixed(0)}`;
+
+      const mBadge = document.getElementById('mobileCartBadge');
+      if (mBadge) {
+        if (count > 0) {
+          mBadge.textContent = count;
+          mBadge.classList.remove('hidden');
+        } else {
+          mBadge.classList.add('hidden');
+        }
+      }
+    }
+
+    function switchTab(tab) {
+      appState.activeTab = tab;
+
+      // Desktop nav state
+      document.querySelectorAll('.dnav-btn').forEach(btn => {
+        btn.classList.remove('bg-white', 'text-ink', 'shadow-sm');
+        btn.classList.add('text-zinc-500', 'hover:text-ink');
+      });
+      const dActive = document.getElementById(`dnav-${tab}`);
+      if (dActive) {
+        dActive.classList.add('bg-white', 'text-ink', 'shadow-sm');
+        dActive.classList.remove('text-zinc-500', 'hover:text-ink');
+      }
+
+      // Mobile nav state
+      document.querySelectorAll('.mnav-btn').forEach(btn => {
+        btn.classList.remove('bg-ink', 'text-white', 'shadow-sm');
+        btn.classList.add('text-zinc-500');
+      });
+      const mActive = document.getElementById(`mnav-${tab}`);
+      if (mActive) {
+        mActive.classList.add('bg-ink', 'text-white', 'shadow-sm');
+        mActive.classList.remove('text-zinc-500');
+      }
+
+      renderActiveScreen();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function closeTrackingModal() {
+      document.getElementById('trackingModal').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // SCREEN 1: HOME SCREEN (Super-App Hub)
+    // =========================================================================
+    function renderHomeScreen() {
+      return `
+        <div class="animate-view space-y-6">
+
+          <!-- Greeting & Promo Hero Grid -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+            <!-- Left Hero Card -->
+            <div class="lg:col-span-7 bg-white rounded-[28px] p-6 shadow-card flex flex-col justify-between gap-5">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3.5">
+                  <div class="w-12 h-12 rounded-full bg-gradient-to-br from-zinc-900 to-zinc-700 text-white flex items-center justify-center font-bold text-base shadow-sm">
+                    ${customer.getName().slice(0, 2).toUpperCase()}
+                  </div>
+                  <div>
+                    <h1 class="text-xl sm:text-2xl font-extrabold text-ink tracking-tight">Hi, ${customer.getName()}</h1>
+                    <button onclick="switchTab('address')" class="text-xs sm:text-sm text-zinc-500 hover:text-pathao font-medium flex items-center gap-1.5 transition">
+                      <i class="fa-solid fa-location-dot text-pathao text-xs"></i>
+                      <span>${customer.getDefaultAddress()}</span>
+                    </button>
+                  </div>
+                </div>
+                <button onclick="showToast('Promo PATHAO20 is active! Get 20% off your next food order.')" class="w-10 h-10 rounded-full bg-canvas hover:bg-zinc-200/70 flex items-center justify-center text-ink relative transition">
+                  <i class="fa-regular fa-bell"></i>
+                  <span class="w-2 h-2 rounded-full bg-pathao absolute top-2.5 right-2.5"></span>
+                </button>
+              </div>
+
+              <!-- 4 Super-App Service Tiles -->
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <button onclick="showToast('Pathao Ride: Nearest bike available in 2 mins!')" class="bg-canvas hover:bg-white rounded-[22px] p-4 border border-transparent hover:border-zinc-200 hover:shadow-card transition flex flex-col items-center justify-center gap-2.5 h-28 group">
+                  <span class="text-3xl group-hover:scale-110 transition">🚗</span>
+                  <span class="text-xs font-bold text-ink">Ride</span>
+                </button>
+                <button onclick="showToast('Pathao Parcel: Instant doorstep pickup across Dhaka.')" class="bg-canvas hover:bg-white rounded-[22px] p-4 border border-transparent hover:border-zinc-200 hover:shadow-card transition flex flex-col items-center justify-center gap-2.5 h-28 group">
+                  <span class="text-3xl group-hover:scale-110 transition">🚚</span>
+                  <span class="text-xs font-bold text-ink">Delivery</span>
+                </button>
+                <button onclick="showToast('Pathao Travel: Intercity & airport rides ready.')" class="bg-canvas hover:bg-white rounded-[22px] p-4 border border-transparent hover:border-zinc-200 hover:shadow-card transition flex flex-col items-center justify-center gap-2.5 h-28 group">
+                  <span class="text-3xl group-hover:scale-110 transition">✈️</span>
+                  <span class="text-xs font-bold text-ink">Travel</span>
+                </button>
+                <button onclick="switchTab('food')" class="bg-pathao-soft/70 hover:bg-pathao-soft rounded-[22px] p-4 border border-pathao/25 transition flex flex-col items-center justify-center gap-2.5 h-28 relative group">
+                  <span class="absolute top-2.5 right-2.5 text-[9px] font-extrabold px-1.5 py-0.5 rounded-full bg-pathao text-white">HOT</span>
+                  <span class="text-3xl group-hover:scale-110 transition">🍔</span>
+                  <span class="text-xs font-bold text-pathao">Food</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Right AI Assistant + Promo Card -->
+            <div class="lg:col-span-5 flex flex-col gap-4">
+              <div class="bg-white rounded-[28px] p-5 shadow-card space-y-3.5 flex-1 flex flex-col justify-between">
+                <div class="flex items-start gap-3">
+                  <div class="w-10 h-10 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                  </div>
+                  <div>
+                    <h2 class="text-sm font-bold text-ink">Pathao AI Assistant</h2>
+                    <p class="text-xs text-zinc-500">Find meals by budget, cravings, or nearest services</p>
+                  </div>
+                </div>
+                <form onsubmit="handleHomeAiSearch(event)" class="flex items-center bg-canvas rounded-2xl px-3.5 py-2.5 gap-2 border border-zinc-200/70 focus-within:border-pathao/50 transition">
+                  <input id="homeAiInput" type="text" placeholder="Ask anything... e.g. Best food under 400" class="bg-transparent text-xs sm:text-sm text-ink placeholder-zinc-400 flex-1 focus:outline-none" />
+                  <button type="submit" class="w-8 h-8 rounded-full bg-pathao text-white flex items-center justify-center hover:bg-pathao-dark transition shrink-0">
+                    <i class="fa-solid fa-arrow-right text-xs"></i>
+                  </button>
+                </form>
+              </div>
+
+              <!-- Promo Banner -->
+              <div onclick="switchTab('food')" class="cursor-pointer bg-gradient-to-r from-ink to-zinc-800 text-white rounded-[24px] p-5 shadow-card flex items-center justify-between gap-4 hover:opacity-95 transition">
+                <div>
+                  <span class="inline-block text-[10px] font-bold uppercase tracking-wider bg-pathao px-2 py-0.5 rounded-full mb-1.5">Limited Offer</span>
+                  <h3 class="text-sm sm:text-base font-extrabold">20% OFF with <span class="text-orange-400">PATHAO20</span></h3>
+                  <p class="text-xs text-zinc-300 mt-0.5">Or use FREEDEL for ৳0 delivery fee today</p>
+                </div>
+                <span class="text-3xl shrink-0">🎉</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Popular Restaurants Near You -->
+          <section class="space-y-3.5">
+            <div class="flex items-center justify-between">
+              <h2 class="text-base sm:text-lg font-extrabold text-ink">Popular Near You</h2>
+              <button onclick="switchTab('food')" class="text-xs font-bold text-pathao hover:underline">See all menus →</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              ${restaurants.map((r, idx) => `
+                <button onclick="openRestaurant(${idx})" class="bg-white rounded-[24px] overflow-hidden shadow-card hover:shadow-card-hover transition text-left group flex flex-col">
+                  <div class="h-28 bg-gradient-to-br ${r.bannerGradient} p-4 flex items-end justify-between relative">
+                    <span class="absolute top-3 left-3 bg-white/95 text-ink text-[10px] font-bold px-2.5 py-1 rounded-full shadow-sm">${r.badge}</span>
+                    <span class="text-4xl group-hover:scale-110 transition ml-auto">${r.emoji}</span>
+                  </div>
+                  <div class="p-4 flex-1 flex flex-col justify-between gap-2">
+                    <div>
+                      <div class="flex items-center justify-between gap-2">
+                        <h3 class="text-sm font-bold text-ink truncate">${r.getName()}</h3>
+                        <span class="text-xs font-bold text-amber-600 shrink-0">★ ${r.getRating().toFixed(1)}</span>
+                      </div>
+                      <p class="text-xs text-zinc-500 mt-0.5 truncate">${r.cuisine}</p>
+                    </div>
+                    <div class="flex items-center justify-between text-[11px] font-medium text-zinc-500 pt-2 border-t border-zinc-100">
+                      <span><i class="fa-regular fa-clock mr-1 text-pathao"></i>${r.getPrepTimeMinutes()}–${r.getPrepTimeMinutes() + 10} min</span>
+                      <span>${r.area}</span>
+                    </div>
+                  </div>
+                </button>
+              `).join('')}
+            </div>
+          </section>
+
+          <!-- Saved Addresses Quick Switch -->
+          <section class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-base font-extrabold text-ink">Saved Places</h2>
+              <button onclick="switchTab('address')" class="text-xs font-bold text-zinc-500 hover:text-ink">Edit addresses</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              ${[
+                { label: 'Home', addr: 'Mohammadpur, Dhaka', icon: 'fa-house' },
+                { label: 'Office', addr: 'Mirpur 11, Dhaka', icon: 'fa-briefcase' },
+                { label: 'Airport', addr: 'Hazrat Shahjalal Intl, Dhaka', icon: 'fa-plane-departure' }
+              ].map(item => {
+                const isSelected = customer.getDefaultAddress() === item.addr;
+                return `
+                  <button onclick="selectSavedAddress('${item.addr}')" class="bg-white rounded-[20px] px-4 py-3.5 shadow-card flex items-center justify-between hover:shadow-card-hover transition ${isSelected ? 'ring-2 ring-pathao/40' : ''}">
+                    <div class="flex items-center gap-3 text-left min-w-0">
+                      <div class="w-10 h-10 rounded-full bg-ink text-white flex items-center justify-center shrink-0">
+                        <i class="fa-solid ${item.icon} text-sm"></i>
+                      </div>
+                      <div class="min-w-0">
+                        <p class="text-sm font-bold text-ink">${item.label}</p>
+                        <p class="text-xs text-zinc-500 truncate">${item.addr}</p>
+                      </div>
+                    </div>
+                    <div class="w-6 h-6 rounded-full ${isSelected ? 'bg-pathao text-white' : 'bg-canvas text-zinc-400'} flex items-center justify-center text-[10px] shrink-0">
+                      <i class="fa-solid ${isSelected ? 'fa-check' : 'fa-chevron-right'}"></i>
+                    </div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </section>
+
+        </div>
+      `;
+    }
+
+    function openRestaurant(idx) {
+      if (appState.selectedRestIndex !== idx) {
+        appState.selectedRestIndex = idx;
+        createFreshOrder(false);
+      }
+      switchTab('food');
+    }
+
+    function handleHomeAiSearch(e) {
+      e.preventDefault();
+      const q = document.getElementById('homeAiInput').value.trim();
+      switchTab('ai');
+      if (q) processAiQuery(q);
+    }
+
+    function selectSavedAddress(addr) {
+      customer.setDefaultAddress(addr);
+      if (appState.activeOrder) appState.activeOrder.setDeliveryAddress(addr);
+      updateHeaderAndBadges();
+      showToast(`Delivery location updated to ${addr}`);
+      renderActiveScreen();
+    }
+
+    // =========================================================================
+    // SCREEN 2: PATHAO FOOD & REAL-WORLD CHECKOUT
+    // =========================================================================
+    function renderFoodScreen() {
+      const rest = restaurants[appState.selectedRestIndex];
+      const menu = rest.getMenu();
+      const order = appState.activeOrder;
+      const isPriority = order instanceof PriorityDeliveryOrder;
+
+      // Gather items based on category + search filter
+      let itemsList = [];
+      if (appState.menuCategory === 'all' || appState.menuCategory === 'food') itemsList.push(...menu.getFoodItems());
+      if (appState.menuCategory === 'all' || appState.menuCategory === 'drink') itemsList.push(...menu.getDrinkItems());
+      if (appState.menuCategory === 'all' || appState.menuCategory === 'dessert') itemsList.push(...menu.getDessertItems());
+
+      if (appState.menuSearch.trim()) {
+        const q = appState.menuSearch.toLowerCase();
+        itemsList = itemsList.filter(name => name.toLowerCase().includes(q));
+      }
+
+      // Group cart items for clean checkout list
+      const cartMap = {};
+      order.getOrderedItems().forEach(i => { cartMap[i] = (cartMap[i] || 0) + 1; });
+      const cartEntries = Object.entries(cartMap);
+
+      const etaMins = order.estimateDeliveryTime(appState.distanceKm, appState.isPeakHour);
+      const grandTotal = cartEntries.length > 0
+        ? (isPriority ? order.calculateTotal(appState.riderTip) : order.calculateTotal())
+        : 0;
+
+      return `
+        <div class="animate-view grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+          <!-- LEFT COLUMN: Restaurants + Menu Browser -->
+          <div class="lg:col-span-8 space-y-5">
+
+            <!-- Restaurant Switcher Pills -->
+            <div class="flex gap-2.5 overflow-x-auto no-scrollbar pb-1">
+              ${restaurants.map((r, idx) => `
+                <button onclick="selectRestaurant(${idx})" class="shrink-0 px-4 py-2.5 rounded-2xl flex items-center gap-2.5 transition border ${
+                  idx === appState.selectedRestIndex
+                    ? 'bg-ink text-white border-ink shadow-sm'
+                    : 'bg-white text-ink border-zinc-200/70 hover:border-zinc-300 shadow-card'
+                }">
+                  <span class="text-lg">${r.emoji}</span>
+                  <div class="text-left">
+                    <p class="text-xs font-bold leading-tight">${r.getName()}</p>
+                    <p class="text-[10px] ${idx === appState.selectedRestIndex ? 'text-zinc-300' : 'text-zinc-500'}">★ ${r.getRating()} • ${r.getPrepTimeMinutes()}m</p>
+                  </div>
+                </button>
+              `).join('')}
+            </div>
+
+            <!-- Active Restaurant Banner -->
+            <div class="bg-gradient-to-r ${rest.bannerGradient} text-white rounded-[26px] p-5 sm:p-6 shadow-card flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <div class="flex items-center gap-2 mb-1">
+                  <span class="bg-white/20 backdrop-blur-sm text-[10px] font-bold px-2.5 py-0.5 rounded-full">${rest.badge}</span>
+                  <span class="text-xs font-semibold text-white/90">★ ${rest.getRating().toFixed(1)} (500+ ratings)</span>
+                </div>
+                <h1 class="text-xl sm:text-2xl font-extrabold">${rest.getName()}</h1>
+                <p class="text-xs sm:text-sm text-white/85 mt-0.5">${rest.cuisine} • ${rest.area}</p>
+              </div>
+              <div class="bg-white/15 backdrop-blur-sm rounded-2xl px-4 py-2.5 text-center">
+                <p class="text-[10px] uppercase tracking-wider font-semibold text-white/80">Est. Delivery</p>
+                <p class="text-lg font-extrabold">${etaMins} min</p>
+              </div>
+            </div>
+
+            <!-- Search & Category Filter Bar -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex gap-1.5 bg-white p-1 rounded-2xl shadow-card w-fit">
+                ${[
+                  { id: 'all', label: 'All' },
+                  { id: 'food', label: 'Food' },
+                  { id: 'drink', label: 'Drinks' },
+                  { id: 'dessert', label: 'Desserts' }
+                ].map(c => `
+                  <button onclick="setMenuCategory('${c.id}')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition ${
+                    appState.menuCategory === c.id ? 'bg-ink text-white' : 'text-zinc-500 hover:text-ink'
+                  }">${c.label}</button>
+                `).join('')}
+              </div>
+
+              <div class="relative flex-1 sm:max-w-xs">
+                <i class="fa-solid fa-magnifying-glass text-zinc-400 text-xs absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <input type="text" value="${appState.menuSearch}" oninput="updateMenuSearch(this.value)" placeholder="Search dishes..." class="w-full bg-white rounded-2xl pl-9 pr-3.5 py-2.5 text-xs font-medium shadow-card border border-transparent focus:border-pathao/40 focus:outline-none" />
+              </div>
+            </div>
+
+            <!-- Menu Item Cards Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              ${itemsList.length === 0 ? `
+                <div class="sm:col-span-2 bg-white rounded-[24px] p-8 text-center shadow-card">
+                  <p class="text-sm font-semibold text-zinc-500">No dishes match "${appState.menuSearch}".</p>
+                </div>
+              ` : itemsList.map(itemName => {
+                const price = menu.getItemPrice(itemName);
+                const meta = menu.getItemMeta(itemName);
+                const qty = cartMap[itemName] || 0;
+                const safeName = itemName.replace(/'/g, "\\'");
+                return `
+                  <div class="bg-white rounded-[22px] p-4 shadow-card hover:shadow-card-hover transition flex flex-col justify-between gap-3 border ${qty > 0 ? 'border-pathao/30' : 'border-transparent'}">
+                    <div class="flex items-start justify-between gap-3">
+                      <div class="min-w-0">
+                        <h3 class="text-sm font-bold text-ink leading-snug">${itemName}</h3>
+                        <p class="text-xs text-zinc-500 mt-1 line-clamp-2">${meta.desc}</p>
+                      </div>
+                      <div class="w-12 h-12 rounded-2xl bg-canvas flex items-center justify-center text-2xl shrink-0">
+                        ${meta.icon}
+                      </div>
+                    </div>
+
+                    <div class="flex items-center justify-between pt-2 border-t border-zinc-100">
+                      <span class="text-sm font-extrabold text-ink">৳${price.toFixed(0)}</span>
+                      ${qty === 0 ? `
+                        <button onclick="addItemToOrder('${safeName}')" class="px-3.5 py-1.5 rounded-xl bg-canvas hover:bg-pathao hover:text-white text-ink text-xs font-bold transition active:scale-95">
+                          + Add
+                        </button>
+                      ` : `
+                        <div class="flex items-center gap-2 bg-pathao-soft rounded-xl p-1">
+                          <button onclick="removeItemFromOrder('${safeName}')" class="w-7 h-7 rounded-lg bg-white text-pathao font-bold text-xs shadow-xs hover:bg-pathao hover:text-white transition">−</button>
+                          <span class="text-xs font-extrabold text-pathao w-4 text-center">${qty}</span>
+                          <button onclick="addItemToOrder('${safeName}')" class="w-7 h-7 rounded-lg bg-pathao text-white font-bold text-xs shadow-xs hover:bg-pathao-dark transition">+</button>
+                        </div>
+                      `}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- RIGHT COLUMN: Sticky Cart & Checkout -->
+          <aside class="lg:col-span-4 lg:sticky lg:top-20 space-y-4">
+            <div class="bg-white rounded-[28px] p-5 shadow-card space-y-4 border border-zinc-200/60">
+              <div class="flex items-center justify-between">
+                <h2 class="text-base font-extrabold text-ink">Your Cart</h2>
+                <span class="text-xs font-semibold text-zinc-500">${order.getOrderedItems().length} item${order.getOrderedItems().length === 1 ? '' : 's'}</span>
+              </div>
+
+              <!-- Delivery Speed Selector -->
+              <div class="grid grid-cols-2 gap-2">
+                <button onclick="setOrderMode('standard')" class="p-3 rounded-2xl border text-left transition ${
+                  !isPriority ? 'bg-ink text-white border-ink' : 'bg-canvas text-ink border-transparent hover:border-zinc-200'
+                }">
+                  <p class="text-xs font-bold">Standard</p>
+                  <p class="text-[11px] ${!isPriority ? 'text-zinc-300' : 'text-zinc-500'}">৳45 • Regular</p>
+                </button>
+                <button onclick="setOrderMode('priority')" class="p-3 rounded-2xl border text-left transition ${
+                  isPriority ? 'bg-pathao text-white border-pathao shadow-sm' : 'bg-canvas text-ink border-transparent hover:border-zinc-200'
+                }">
+                  <p class="text-xs font-bold">⚡ Priority</p>
+                  <p class="text-[11px] ${isPriority ? 'text-orange-100' : 'text-zinc-500'}">+৳60 • Fastest</p>
+                </button>
+              </div>
+
+              <!-- Cart Items List -->
+              ${cartEntries.length === 0 ? `
+                <div class="bg-canvas rounded-2xl p-6 text-center space-y-1.5">
+                  <span class="text-2xl">🛍️</span>
+                  <p class="text-xs font-bold text-ink">Your cart is empty</p>
+                  <p class="text-[11px] text-zinc-500">Tap "+ Add" on any dish to get started.</p>
+                </div>
+              ` : `
+                <div class="space-y-2.5 max-h-48 overflow-y-auto no-scrollbar pr-1">
+                  ${cartEntries.map(([name, qty]) => {
+                    const lineTotal = menu.getItemPrice(name) * qty;
+                    const safeName = name.replace(/'/g, "\\'");
+                    return `
+                      <div class="flex items-center justify-between gap-2 text-xs">
+                        <div class="flex items-center gap-2 min-w-0">
+                          <span class="px-1.5 py-0.5 rounded-md bg-canvas font-bold text-ink shrink-0">${qty}x</span>
+                          <span class="font-medium text-ink truncate">${name}</span>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                          <span class="font-bold text-ink">৳${lineTotal.toFixed(0)}</span>
+                          <button onclick="removeItemFromOrder('${safeName}')" class="text-zinc-400 hover:text-pathao transition" title="Remove one">
+                            <i class="fa-solid fa-circle-minus"></i>
+                          </button>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              `}
+
+              <!-- Priority Rider & Tip -->
+              ${isPriority ? `
+                <div class="bg-pathao-soft/60 rounded-2xl p-3 space-y-2 border border-pathao/15">
+                  <div class="flex items-center justify-between text-xs">
+                    <span class="text-zinc-700 font-medium"><i class="fa-solid fa-motorcycle text-pathao mr-1.5"></i>Dedicated: <b>${order.getDedicatedRiderName()}</b></span>
+                    <button onclick="triggerReroutePriority()" class="text-[11px] font-bold text-pathao hover:underline">Change Drop</button>
+                  </div>
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-[11px] font-semibold text-zinc-600">Tip Rider:</span>
+                    <div class="flex gap-1.5">
+                      ${[0, 30, 50, 100].map(tip => `
+                        <button onclick="setRiderTip(${tip})" class="px-2 py-1 rounded-lg text-[11px] font-bold transition ${
+                          appState.riderTip === tip ? 'bg-pathao text-white' : 'bg-white text-zinc-700'
+                        }">৳${tip}</button>
+                      `).join('')}
+                    </div>
+                  </div>
+                </div>
+              ` : ''}
+
+              <!-- Promo Code Input -->
+              <div class="space-y-1.5">
+                <div class="flex gap-2">
+                  <input id="promoInputBox" type="text" placeholder="Promo: PATHAO20 or FREEDEL" class="flex-1 bg-canvas rounded-xl px-3 py-2 text-xs font-semibold uppercase placeholder:normal-case focus:outline-none border border-zinc-200/70 focus:border-pathao/40" />
+                  <button onclick="handleApplyPromo()" class="px-3.5 py-2 rounded-xl bg-ink hover:bg-zinc-800 text-white text-xs font-bold transition active:scale-95">Apply</button>
+                </div>
+                ${appState.promoApplied ? `<p class="text-[11px] font-semibold text-emerald-600"><i class="fa-solid fa-tag mr-1"></i>${appState.promoApplied} applied!</p>` : ''}
+              </div>
+
+              <!-- Price Breakdown -->
+              <div class="pt-3 border-t border-zinc-100 space-y-1.5 text-xs">
+                <div class="flex justify-between text-zinc-500">
+                  <span>Subtotal</span>
+                  <span class="font-semibold text-ink">৳${order.getSubtotal().toFixed(2)}</span>
+                </div>
+                <div class="flex justify-between text-zinc-500">
+                  <span>Delivery Fee</span>
+                  <span class="font-semibold text-ink">${order.getDeliveryFee() === 0 ? '<span class="text-emerald-600">FREE</span>' : `৳${order.getDeliveryFee().toFixed(2)}`}</span>
+                </div>
+                ${isPriority ? `
+                  <div class="flex justify-between text-zinc-500">
+                    <span>Priority Fee ${appState.riderTip > 0 ? '+ Tip' : ''}</span>
+                    <span class="font-semibold text-ink">৳${(order.getPriorityFee() + appState.riderTip).toFixed(2)}</span>
+                  </div>
+                ` : ''}
+                <div class="flex justify-between items-center pt-2 border-t border-zinc-100">
+                  <span class="text-sm font-extrabold text-ink">Total</span>
+                  <span class="text-lg font-extrabold text-pathao">৳${grandTotal.toFixed(2)}</span>
+                </div>
+              </div>
+
+              <!-- Delivery Address Quick View -->
+              <div class="bg-canvas rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs">
+                <div class="flex items-center gap-2 min-w-0">
+                  <i class="fa-solid fa-location-dot text-pathao shrink-0"></i>
+                  <span class="text-zinc-700 font-medium truncate">${order.getDeliveryAddress()}</span>
+                </div>
+                <button onclick="switchTab('address')" class="text-[11px] font-bold text-pathao shrink-0 hover:underline">Edit</button>
+              </div>
+
+              <!-- Place Order Button -->
+              <button onclick="handlePlaceOrder()" class="w-full py-3.5 rounded-2xl bg-pathao hover:bg-pathao-dark text-white font-bold text-sm shadow-md shadow-pathao/25 active:scale-[0.98] transition flex items-center justify-center gap-2">
+                <span>Place Order</span>
+                <span>•</span>
+                <span>৳${grandTotal.toFixed(0)}</span>
+              </button>
+            </div>
+          </aside>
+
+        </div>
+      `;
+    }
+
+    function selectRestaurant(idx) {
+      if (appState.selectedRestIndex === idx) return;
+      appState.selectedRestIndex = idx;
+      appState.menuCategory = 'all';
+      appState.menuSearch = '';
+      createFreshOrder(false);
+      showToast(`Viewing ${restaurants[idx].getName()}`);
+      renderActiveScreen();
+    }
+
+    function setMenuCategory(cat) {
+      appState.menuCategory = cat;
+      renderActiveScreen();
+    }
+
+    function updateMenuSearch(val) {
+      appState.menuSearch = val;
+      renderActiveScreen();
+    }
+
+    function addItemToOrder(itemName) {
+      appState.activeOrder.addOrderItem(itemName);
+      updateHeaderAndBadges();
+      showToast(`Added ${itemName}`);
+      renderActiveScreen();
+    }
+
+    function removeItemFromOrder(itemName) {
+      appState.activeOrder.removeOrderItem(itemName);
+      updateHeaderAndBadges();
+      renderActiveScreen();
+    }
+
+    function setOrderMode(mode) {
+      if (appState.orderMode === mode) return;
+      appState.orderMode = mode;
+      createFreshOrder(true);
+      showToast(mode === 'priority' ? 'Switched to Priority Delivery' : 'Switched to Standard Delivery');
+      renderActiveScreen();
+    }
+
+    function setRiderTip(tip) {
+      appState.riderTip = tip;
+      updateHeaderAndBadges();
+      renderActiveScreen();
+    }
+
+    function triggerReroutePriority() {
+      if (appState.activeOrder instanceof PriorityDeliveryOrder) {
+        const nextAddr = appState.activeOrder.getDeliveryAddress().includes('Mirpur') ? 'Dhanmondi 27, Dhaka' : 'Mirpur 11, Dhaka';
+        appState.activeOrder.reroutePriorityDelivery(nextAddr, 30);
+        updateHeaderAndBadges();
+        showToast(`Drop-off updated to ${nextAddr} (+৳30 priority reroute)`);
+        renderActiveScreen();
+      }
+    }
+
+    function handleApplyPromo() {
+      const order = appState.activeOrder;
+      if (order.getOrderedItems().length === 0) {
+        showToast('Add an item to your cart before applying a promo!');
+        return;
+      }
+      const code = (document.getElementById('promoInputBox')?.value || '').trim().toUpperCase();
+      if (!code) {
+        showToast('Try PATHAO20 (20% off), FREEDEL, or SAVE50');
+        return;
+      }
+      if (code === 'PATHAO20') {
+        order.applyDiscount(code, 20);
+        appState.promoApplied = 'PATHAO20 (20% OFF)';
+        showToast('20% discount applied!');
+      } else if (code === 'FREEDEL') {
+        order.applyDiscount('FREEDEL', 0);
+        appState.promoApplied = 'FREEDEL (Free Delivery)';
+        showToast('Free delivery unlocked!');
+      } else if (code === 'SAVE50') {
+        order.applyDiscount(50);
+        appState.promoApplied = 'SAVE50 (৳50 OFF)';
+        showToast('৳50 flat discount applied!');
+      } else {
+        order.applyDiscount(code, 10);
+        appState.promoApplied = `${code} (10% OFF)`;
+        showToast(`Promo ${code} applied (10% off)!`);
+      }
+      updateHeaderAndBadges();
+      renderActiveScreen();
+    }
+
+    function handlePlaceOrder() {
+      const order = appState.activeOrder;
+      if (order.getOrderedItems().length === 0) {
+        showToast('Your cart is empty! Add delicious food first.');
+        return;
+      }
+      order.dispatchOrder();
+      const isPriority = order instanceof PriorityDeliveryOrder;
+      const total = isPriority ? order.calculateTotal(appState.riderTip) : order.calculateTotal();
+      const eta = order.estimateDeliveryTime(appState.distanceKm, appState.isPeakHour);
+      const summary = order.getOrderSummary();
+
+      appState.orderHistory.unshift({
+        id: order.getOrderId(),
+        restaurant: order.getRestaurant().getName(),
+        itemsCount: order.getOrderedItems().length,
+        total,
+        status: order.getStatus(),
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        summary
+      });
+
+      // Populate Live Tracking Modal
+      document.getElementById('trackOrderMeta').textContent = `Order #${order.getOrderId()} • ${order.getRestaurant().getName()}`;
+      document.getElementById('trackEtaBadge').textContent = `${eta} mins`;
+      document.getElementById('trackStatusDesc').textContent = isPriority
+        ? `Priority order assigned to ${order.getDedicatedRiderName()}. Heading directly to ${order.getDeliveryAddress()}.`
+        : `Your order is confirmed and being prepared for delivery to ${order.getDeliveryAddress()}.`;
+
+      const riderCard = document.getElementById('trackRiderCard');
+      if (isPriority) {
+        document.getElementById('trackRiderName').textContent = order.getDedicatedRiderName();
+        riderCard.classList.remove('hidden');
+      } else {
+        riderCard.classList.add('hidden');
+      }
+
+      document.getElementById('trackingSummaryText').textContent = summary;
+      document.getElementById('trackingModal').classList.remove('hidden');
+
+      // Prepare fresh cart for next order
+      appState.orderCounter++;
+      appState.riderTip = 0;
+      createFreshOrder(false);
+      renderActiveScreen();
+    }
+
+    // =========================================================================
+    // SCREEN 3: AI ASSISTANT SCREEN (Matches 2nd Pic Left Phone)
+    // =========================================================================
+    function renderAiScreen() {
+      return `
+        <div class="animate-view max-w-2xl mx-auto space-y-5">
+          <!-- Header -->
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <button onclick="switchTab('home')" class="w-10 h-10 rounded-full bg-white shadow-card flex items-center justify-center text-ink hover:bg-zinc-50 transition">
+                <i class="fa-solid fa-chevron-left text-xs"></i>
+              </button>
+              <div>
+                <h1 class="text-base sm:text-lg font-extrabold text-ink">AI Assistant</h1>
+                <p class="text-xs text-zinc-500">Smart budget meals & nearby Pathao services</p>
+              </div>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold">Online</span>
+          </div>
+
+          <!-- Chat Thread -->
+          <div class="bg-white rounded-[28px] p-5 shadow-card space-y-4">
+            <div class="space-y-3">
+              ${appState.aiMessages.map(m => m.role === 'user' ? `
+                <div class="flex justify-end">
+                  <div class="bg-pathao text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-[20px] rounded-br-md max-w-[85%] shadow-sm leading-relaxed">
+                    ${m.text}
+                  </div>
+                </div>
+              ` : `
+                <div class="flex justify-start">
+                  <div class="bg-canvas text-ink text-xs sm:text-sm font-medium px-4 py-3 rounded-[20px] rounded-bl-md max-w-[85%] leading-relaxed">
+                    ${m.text}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+
+            <!-- 4-Column Category Chips -->
+            <div class="grid grid-cols-4 gap-2.5 pt-1">
+              ${[
+                { label: 'Burgers', emoji: '🍔', query: 'burger' },
+                { label: 'Pizza', emoji: '🍕', query: 'pizza' },
+                { label: 'Fruits', emoji: '🥗', query: 'fruit' },
+                { label: 'Desserts', emoji: '🍰', query: 'dessert' }
+              ].map(cat => `
+                <button onclick="filterAiCategory('${cat.query}', '${cat.label}')" class="bg-canvas hover:bg-pathao-soft rounded-[20px] p-3 flex flex-col items-center gap-1.5 border border-transparent hover:border-pathao/25 transition active:scale-95">
+                  <span class="text-2xl sm:text-3xl">${cat.emoji}</span>
+                  <span class="text-xs font-bold text-ink">${cat.label}</span>
+                </button>
+              `).join('')}
+            </div>
+
+            <!-- AI Food Recommendations -->
+            ${appState.aiFilteredItems.length > 0 ? `
+              <div class="space-y-2 pt-2 border-t border-zinc-100">
+                <p class="text-[11px] font-bold text-zinc-400 uppercase tracking-wider">Recommended For You</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  ${appState.aiFilteredItems.slice(0, 4).map(match => `
+                    <div class="flex items-center justify-between bg-canvas rounded-2xl p-3">
+                      <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="text-xl shrink-0">${match.icon || '🍽️'}</span>
+                        <div class="min-w-0">
+                          <p class="text-xs font-bold text-ink truncate">${match.item}</p>
+                          <p class="text-[11px] text-zinc-500 truncate">${match.restName} • <span class="text-pathao font-bold">৳${match.price}</span></p>
+                        </div>
+                      </div>
+                      <button onclick="quickAddFromAi(${match.restIdx}, '${match.item.replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-xl bg-pathao hover:bg-pathao-dark text-white text-xs font-bold shrink-0 transition active:scale-95">
+                        + Add
+                      </button>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            ` : ''}
+          </div>
+
+          <!-- Nearest Services -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            ${[
+              { title: 'Nearest Bike', sub: 'Available in 2 min', icon: 'fa-motorcycle' },
+              { title: 'Nearest Car', sub: 'Available in 5 min', icon: 'fa-car' },
+              { title: 'Nearest Pharmacy', sub: 'Available in 3 min', icon: 'fa-prescription-bottle-medical' }
+            ].map(svc => `
+              <button onclick="showToast('${svc.title}: ${svc.sub} near ${customer.getDefaultAddress()}')" class="bg-white rounded-[22px] p-4 shadow-card hover:shadow-card-hover flex items-center justify-between transition">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-full bg-ink text-white flex items-center justify-center shrink-0">
+                    <i class="fa-solid ${svc.icon} text-sm"></i>
+                  </div>
+                  <div class="text-left">
+                    <p class="text-xs font-bold text-ink">${svc.title}</p>
+                    <p class="text-[11px] font-semibold text-pathao">${svc.sub}</p>
+                  </div>
+                </div>
+                <i class="fa-solid fa-chevron-right text-xs text-zinc-400"></i>
+              </button>
+            `).join('')}
+          </div>
+
+          <!-- AI Chat Input Bar -->
+          <form onsubmit="handleAiChatSubmit(event)" class="flex items-center gap-2.5">
+            <div class="flex-1 bg-white rounded-2xl px-4 py-3 shadow-card flex items-center gap-2.5 border border-zinc-200/70 focus-within:border-pathao/40">
+              <i class="fa-solid fa-sparkles text-pathao text-sm"></i>
+              <input id="aiChatInput" type="text" placeholder='Ask AI: "Kacchi under 300" or "Burger under 400"' class="bg-transparent text-xs sm:text-sm text-ink placeholder-zinc-400 flex-1 focus:outline-none" />
+            </div>
+            <button type="submit" class="w-12 h-12 rounded-2xl bg-pathao hover:bg-pathao-dark text-white shadow-md shadow-pathao/25 flex items-center justify-center active:scale-95 transition shrink-0">
+              <i class="fa-solid fa-paper-plane text-sm"></i>
+            </button>
+          </form>
+        </div>
+      `;
+    }
+
+    function filterAiCategory(keyword, label) {
+      processAiQuery(keyword, `Show me ${label} within my budget`);
+    }
+
+    function handleAiChatSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('aiChatInput');
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+      processAiQuery(text);
+    }
+
+    function processAiQuery(rawText, displayUserText) {
+      appState.aiMessages.push({ role: 'user', text: displayUserText || rawText });
+      const lower = rawText.toLowerCase();
+      const budgetMatch = lower.match(/(\d{2,4})/);
+      const maxBudget = budgetMatch ? parseInt(budgetMatch[1], 10) : 500;
+
+      const matches = [];
+      restaurants.forEach((r, restIdx) => {
+        const m = r.getMenu();
+        const allItems = [
+          ...m.getFoodItems().map(i => ({ item: i, cat: 'food' })),
+          ...m.getDrinkItems().map(i => ({ item: i, cat: 'drink' })),
+          ...m.getDessertItems().map(i => ({ item: i, cat: 'dessert' }))
+        ];
+        allItems.forEach(({ item, cat }) => {
+          const price = m.getItemPrice(item);
+          const meta = m.getItemMeta(item);
+          const textMatch =
+            lower.includes('budget') ||
+            lower.includes('combo') ||
+            lower.includes('under') ||
+            item.toLowerCase().includes(lower) ||
+            cat.includes(lower) ||
+            (lower.includes('burger') && item.toLowerCase().includes('burger')) ||
+            (lower.includes('pizza') && item.toLowerCase().includes('pizza')) ||
+            (lower.includes('kacchi') && item.toLowerCase().includes('kacchi')) ||
+            (lower.includes('fruit') && item.toLowerCase().includes('fruit')) ||
+            (lower.includes('dessert') && cat === 'dessert');
+
+          if (textMatch && price <= maxBudget) {
+            matches.push({ item, price, restName: r.getName(), restIdx, icon: meta.icon });
+          }
+        });
+      });
+
+      appState.aiFilteredItems = matches.sort((a, b) => a.price - b.price);
+
+      if (matches.length > 0) {
+        appState.aiMessages.push({
+          role: 'ai',
+          text: `I found ${matches.length} great option${matches.length > 1 ? 's' : ''} under ৳${maxBudget}. Tap "+ Add" on any item to put it in your cart!`
+        });
+      } else {
+        appState.aiMessages.push({
+          role: 'ai',
+          text: `No exact matches under ৳${maxBudget}. Try searching "Kacchi", "Burger", "Pizza", or "budget 500"!`
+        });
+      }
+
+      if (appState.aiMessages.length > 6) {
+        appState.aiMessages = appState.aiMessages.slice(-4);
+      }
+      renderActiveScreen();
+    }
+
+    function quickAddFromAi(restIdx, itemName) {
+      if (appState.selectedRestIndex !== restIdx) {
+        appState.selectedRestIndex = restIdx;
+        createFreshOrder(false);
+      }
+      appState.activeOrder.addOrderItem(itemName);
+      updateHeaderAndBadges();
+      showToast(`Added ${itemName} to your cart!`);
+    }
+
+    // =========================================================================
+    // SCREEN 4: ADDRESS INFO SCREEN (Matches 2nd Pic Right Phone)
+    // =========================================================================
+    function renderAddressScreen() {
+      return `
+        <div class="animate-view max-w-4xl mx-auto space-y-5">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <button onclick="switchTab('home')" class="w-10 h-10 rounded-full bg-white shadow-card flex items-center justify-center text-ink hover:bg-zinc-50 transition">
+                <i class="fa-solid fa-chevron-left text-xs"></i>
+              </button>
+              <div>
+                <h1 class="text-base sm:text-lg font-extrabold text-ink">Address Info</h1>
+                <p class="text-xs text-zinc-500">Pin your exact doorstep for faster Dhaka delivery</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <!-- Interactive Map Panel -->
+            <div class="lg:col-span-6 space-y-3.5">
+              <div onclick="handleMapClick(event)" class="relative w-full h-64 sm:h-72 rounded-[28px] overflow-hidden shadow-card bg-[#EEF2F6] border-4 border-white cursor-crosshair select-none">
+                <svg viewBox="0 0 360 220" class="w-full h-full object-cover">
+                  <rect width="360" height="220" fill="#F1F3F5" />
+                  <rect x="20" y="20" width="76" height="52" rx="14" fill="#D8F3DC" />
+                  <rect x="250" y="130" width="88" height="60" rx="16" fill="#D8F3DC" />
+                  <path d="M0 75 Q120 55 220 115 T360 95" stroke="#FFFFFF" stroke-width="12" fill="none" />
+                  <path d="M95 0 L135 220" stroke="#FFFFFF" stroke-width="10" fill="none" />
+                  <path d="M245 0 L215 220" stroke="#FFFFFF" stroke-width="9" fill="none" />
+                  <path d="M0 165 L360 148" stroke="#FFFFFF" stroke-width="7" fill="none" />
+                  <text x="28" y="50" font-size="8.5" font-weight="700" fill="#52796F">Dhanmondi Lake</text>
+                  <text x="135" y="42" font-size="8.5" font-weight="600" fill="#71717A">Mohammadpur</text>
+                  <text x="256" y="46" font-size="8.5" font-weight="600" fill="#71717A">Mirpur Rd</text>
+                  <text x="262" y="164" font-size="8.5" font-weight="700" fill="#52796F">Chandrima Park</text>
+                </svg>
+
+                <div class="absolute top-5 right-12 flex items-center gap-1.5 bg-white/95 px-2.5 py-1 rounded-full shadow-sm text-[10px] font-bold text-ink">
+                  <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Chillox
+                </div>
+
+                <!-- Draggable/Clickable Pin -->
+                <div style="left: ${appState.mapPin.x}%; top: ${appState.mapPin.y}%;" class="absolute -translate-x-1/2 -translate-y-full transition-all duration-200 flex flex-col items-center">
+                  <div class="w-9 h-9 rounded-full bg-pathao text-white flex items-center justify-center shadow-lg border-2 border-white">
+                    <i class="fa-solid fa-location-dot text-sm"></i>
+                  </div>
+                  <div class="w-3 h-1 bg-black/20 rounded-full mt-0.5"></div>
+                </div>
+
+                <span class="absolute bottom-3 right-3 bg-white/90 backdrop-blur-sm px-2.5 py-1 rounded-xl text-[10px] font-semibold text-zinc-600 shadow-xs">
+                  Tap anywhere on map to move pin
+                </span>
+              </div>
+
+              <!-- Selected Pin Card -->
+              <div class="bg-white rounded-[22px] p-4 shadow-card flex items-center gap-3.5">
+                <div class="w-11 h-11 rounded-2xl bg-pathao text-white flex items-center justify-center shrink-0 shadow-sm">
+                  <i class="fa-solid fa-location-dot text-lg"></i>
+                </div>
+                <div>
+                  <p class="text-sm font-bold text-ink">${appState.mapPin.label}</p>
+                  <p class="text-xs text-zinc-500">Dhaka 1207, Bangladesh</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Address Details Form -->
+            <div class="lg:col-span-6 bg-white rounded-[28px] p-5 shadow-card space-y-4">
+              <div class="space-y-2">
+                <p class="text-xs font-bold text-ink">Address Type</p>
+                <div class="grid grid-cols-4 gap-2">
+                  ${[
+                    { name: 'Apartment', icon: 'fa-building' },
+                    { name: 'Home', icon: 'fa-house' },
+                    { name: 'Office', icon: 'fa-briefcase' },
+                    { name: 'Restaurant', icon: 'fa-utensils' }
+                  ].map(t => {
+                    const active = appState.addressType === t.name;
+                    return `
+                      <button onclick="setAddressType('${t.name}')" class="rounded-2xl py-3 px-1 flex flex-col items-center gap-1.5 transition border ${
+                        active ? 'bg-pathao-soft border-pathao text-pathao' : 'bg-canvas border-transparent text-zinc-600 hover:text-ink'
+                      }">
+                        <i class="fa-solid ${t.icon} text-sm"></i>
+                        <span class="text-[11px] font-bold">${t.name}</span>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+
+              <div class="space-y-3">
+                <div class="bg-canvas rounded-2xl px-4 py-3">
+                  <label class="block text-[11px] font-bold text-zinc-500">Building / House Name</label>
+                  <input type="text" value="${appState.buildingName}" oninput="appState.buildingName = this.value" class="w-full bg-transparent text-xs sm:text-sm font-semibold text-ink focus:outline-none mt-0.5" />
+                </div>
+
+                <div class="bg-canvas rounded-2xl px-4 py-3">
+                  <label class="block text-[11px] font-bold text-zinc-500">Floor / Unit</label>
+                  <input type="text" value="${appState.floorUnit}" oninput="appState.floorUnit = this.value" class="w-full bg-transparent text-xs sm:text-sm font-semibold text-ink focus:outline-none mt-0.5" />
+                </div>
+
+                <div class="bg-canvas rounded-2xl px-4 py-3">
+                  <label class="block text-[11px] font-bold text-zinc-500">Delivery Instructions</label>
+                  <input type="text" value="${appState.deliveryNote}" oninput="appState.deliveryNote = this.value" class="w-full bg-transparent text-xs sm:text-sm font-semibold text-ink focus:outline-none mt-0.5" />
+                </div>
+              </div>
+
+              <button onclick="confirmAddressLocation()" class="w-full py-3.5 rounded-2xl bg-pathao hover:bg-pathao-dark text-white font-bold text-sm shadow-md shadow-pathao/25 active:scale-[0.98] transition flex items-center justify-center gap-2">
+                <span>Confirm Location</span>
+                <i class="fa-solid fa-arrow-right text-xs"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function handleMapClick(e) {
+      const rect = e.currentTarget.getBoundingClientRect();
+      const x = Math.max(12, Math.min(88, Math.round(((e.clientX - rect.left) / rect.width) * 100)));
+      const y = Math.max(20, Math.min(88, Math.round(((e.clientY - rect.top) / rect.height) * 100)));
+      const areas = ['Tajmahal Road, Mohammadpur', 'Road 27, Dhanmondi', 'Block C, Lalmatia', 'Mirpur 11, Dhaka'];
+      const chosen = areas[(x + y) % areas.length];
+      appState.mapPin = { x, y, label: chosen };
+      appState.buildingName = chosen;
+      renderActiveScreen();
+    }
+
+    function setAddressType(type) {
+      appState.addressType = type;
+      renderActiveScreen();
+    }
+
+    function confirmAddressLocation() {
+      const fullAddr = `${appState.buildingName} (${appState.addressType}, ${appState.floorUnit})`;
+      customer.updateContact(customer.getPhone(), fullAddr);
+      if (appState.activeOrder) appState.activeOrder.setDeliveryAddress(fullAddr);
+      updateHeaderAndBadges();
+      showToast('Delivery location saved!');
+    }
+
+    // =========================================================================
+    // SCREEN 5: PROFILE & ORDER HISTORY
+    // =========================================================================
+    function renderProfileScreen() {
+      return `
+        <div class="animate-view max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+
+          <!-- Account Settings -->
+          <div class="md:col-span-5 bg-white rounded-[28px] p-5 shadow-card space-y-4">
+            <div class="flex items-center gap-3.5">
+              <div class="w-14 h-14 rounded-full bg-ink text-white flex items-center justify-center font-extrabold text-lg">
+                ${customer.getName().slice(0, 2).toUpperCase()}
+              </div>
+              <div>
+                <h2 class="text-base font-extrabold text-ink">${customer.getName()}</h2>
+                <p class="text-xs text-zinc-500">${customer.getPhone()}</p>
+              </div>
+            </div>
+
+            <div class="space-y-3 pt-1">
+              <div class="bg-canvas rounded-2xl px-3.5 py-2.5">
+                <label class="block text-[10px] font-bold text-zinc-500">Full Name</label>
+                <input id="profName" type="text" value="${customer.getName()}" class="w-full bg-transparent text-xs sm:text-sm font-semibold text-ink focus:outline-none mt-0.5" />
+              </div>
+              <div class="bg-canvas rounded-2xl px-3.5 py-2.5">
+                <label class="block text-[10px] font-bold text-zinc-500">Phone Number</label>
+                <input id="profPhone" type="text" value="${customer.getPhone()}" class="w-full bg-transparent text-xs sm:text-sm font-semibold text-ink focus:outline-none mt-0.5" />
+              </div>
+              <button onclick="saveCustomerProfile()" class="w-full py-3 rounded-2xl bg-ink hover:bg-zinc-800 text-white text-xs sm:text-sm font-bold transition active:scale-[0.98]">
+                Save Contact Info
+              </button>
+            </div>
+          </div>
+
+          <!-- Order History -->
+          <div class="md:col-span-7 space-y-3.5">
+            <h2 class="text-base sm:text-lg font-extrabold text-ink">My Orders (${appState.orderHistory.length})</h2>
+            ${appState.orderHistory.length === 0 ? `
+              <div class="bg-white rounded-[28px] p-8 shadow-card text-center space-y-3">
+                <span class="text-3xl">📦</span>
+                <p class="text-sm font-bold text-ink">No orders placed yet</p>
+                <p class="text-xs text-zinc-500">Explore Dhaka's favorite restaurants and place your first order.</p>
+                <button onclick="switchTab('food')" class="px-5 py-2.5 rounded-full bg-pathao text-white text-xs font-bold shadow-sm hover:bg-pathao-dark transition">
+                  Browse Pathao Food
+                </button>
+              </div>
+            ` : appState.orderHistory.map((o, idx) => `
+              <div class="bg-white rounded-[24px] p-4 shadow-card space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <p class="text-sm font-extrabold text-ink">${o.restaurant}</p>
+                    <p class="text-xs text-zinc-500">#${o.id} • ${o.itemsCount} item${o.itemsCount === 1 ? '' : 's'} • ${o.time}</p>
+                  </div>
+                  <span class="text-sm font-extrabold text-pathao">৳${o.total.toFixed(0)}</span>
+                </div>
+                <div class="flex items-center justify-between pt-2 border-t border-zinc-100">
+                  <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                    ${o.status}
+                  </span>
+                  <button onclick="viewPastReceipt(${idx})" class="text-xs font-bold text-ink hover:text-pathao transition">
+                    View Receipt →
+                  </button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+        </div>
+      `;
+    }
+
+    function saveCustomerProfile() {
+      const name = document.getElementById('profName').value.trim();
+      const phone = document.getElementById('profPhone').value.trim();
+      if (name) customer.setName(name);
+      if (phone) customer.updateContact(phone);
+      updateHeaderAndBadges();
+      showToast('Profile updated successfully!');
+      renderActiveScreen();
+    }
+
+    function viewPastReceipt(idx) {
+      const o = appState.orderHistory[idx];
+      if (!o) return;
+      document.getElementById('trackOrderMeta').textContent = `Order #${o.id} • ${o.restaurant}`;
+      document.getElementById('trackEtaBadge').textContent = o.time;
+      document.getElementById('trackStatusDesc').textContent = `Status: ${o.status}`;
+      document.getElementById('trackRiderCard').classList.add('hidden');
+      document.getElementById('trackingSummaryText').textContent = o.summary;
+      document.getElementById('trackingModal').classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // RENDER & BOOT
+    // =========================================================================
+    function renderActiveScreen() {
+      const vp = document.getElementById('appViewport');
+      if (appState.activeTab === 'home') vp.innerHTML = renderHomeScreen();
+      else if (appState.activeTab === 'food') vp.innerHTML = renderFoodScreen();
+      else if (appState.activeTab === 'ai') vp.innerHTML = renderAiScreen();
+      else if (appState.activeTab === 'address') vp.innerHTML = renderAddressScreen();
+      else vp.innerHTML = renderProfileScreen();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      updateHeaderAndBadges();
+      switchTab('home');
+    });
+  </script>
+</body>
+</html>
